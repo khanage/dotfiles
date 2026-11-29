@@ -1,7 +1,5 @@
-# Extension module for programs.herdr that adds a `plugins` list.
-# Plugins are installed at home-manager activation time (not build time),
-# so network access is available. Plugins not in the declared list are
-# uninstalled on each activation.
+# Extension module for programs.herdr that lazily installs declared plugins
+# when Herdr is first run, rather than doing network access during activation.
 _: {
   flake.homeModules.herdr = {
     config,
@@ -31,17 +29,63 @@ _: {
       };
     };
 
-    # Newline-separated list of declared repos for shell comparison.
-    declaredRepos = lib.concatMapStrings (p: p.repo + "\n") cfg.plugins;
+    pluginChecks =
+      lib.concatMapStrings (plugin: let
+        parts = lib.splitString "/" plugin.repo;
+        owner = builtins.elemAt parts 0;
+        repo = builtins.elemAt parts 1;
+        refFlag =
+          if plugin.ref != null
+          then "--ref ${lib.escapeShellArg plugin.ref}"
+          else "";
+        repoArg = lib.escapeShellArg plugin.repo;
+      in ''
+        if ! "$herdrReal" plugin list --json 2>/dev/null | \
+          ${lib.getExe pkgs.jq} -e --arg owner ${lib.escapeShellArg owner} \
+            --arg repo ${lib.escapeShellArg repo} \
+            '.result.plugins | any(.[]; .source.owner == $owner and .source.repo == $repo)' \
+            >/dev/null 2>&1; then
+          echo "herdr: installing plugin ${plugin.repo}"
+          "$herdrReal" plugin install ${repoArg} -y ${refFlag} || \
+            echo "herdr: could not install ${plugin.repo}; continuing without it" >&2
+        fi
+      '')
+      cfg.plugins;
+
+    wrappedHerdr = pkgs.symlinkJoin {
+      name = "herdr-with-declared-plugins";
+      paths = [pkgs.herdr];
+      postBuild = ''
+        mv "$out/bin/herdr" "$out/bin/.herdr-real"
+        cat > "$out/bin/herdr" <<'HERDR_WRAPPER'
+        #!${pkgs.runtimeShell}
+        herdrReal="$(dirname "$0")/.herdr-real"
+        export PATH="${lib.makeBinPath [pkgs.git pkgs.openssh]}:$PATH"
+        export XDG_CONFIG_HOME=${lib.escapeShellArg config.xdg.configHome}
+        export XDG_DATA_HOME=${lib.escapeShellArg config.xdg.dataHome}
+
+        # Plugin-management commands must reach the real CLI directly. Avoid
+        # a network check for help/version requests, too.
+        case "''${1-}" in
+          plugin|--help|-h|--version|version) ;;
+          *)
+            ${pluginChecks}
+            ;;
+        esac
+
+        exec "$herdrReal" "$@"
+        HERDR_WRAPPER
+        chmod +x "$out/bin/herdr"
+      '';
+    };
   in {
     options.programs.herdr.plugins = lib.mkOption {
       type = lib.types.listOf pluginType;
       default = [];
       description = ''
         List of herdr plugins to install via `herdr plugin install`.
-        Installation happens during home-manager activation so network
-        access is available (unlike nix build time). Any installed plugin
-        whose source repo is not in this list will be uninstalled.
+        The wrapper installs missing plugins when Herdr is run, not during
+        Home Manager activation. Plugins not in this list are left installed.
       '';
       example = lib.literalExpression ''
         [
@@ -51,49 +95,7 @@ _: {
     };
 
     config = lib.mkIf cfg.enable {
-      home.activation.herdrPlugins = lib.hm.dag.entryAfter ["writeBoundary"] (
-        let
-          herdrBin =
-            if cfg.package != null
-            then "${lib.getExe cfg.package}"
-            else "${lib.getExe pkgs.herdr}";
-
-          # herdr shells out to `git` (and git needs `ssh`). During home-manager
-          # activation PATH is stripped, so we must provide these explicitly.
-          runtimePath = lib.makeBinPath [pkgs.git pkgs.openssh];
-
-          installCmds =
-            lib.concatMapStrings (plugin: let
-              refFlag =
-                if plugin.ref != null
-                then "--ref ${lib.escapeShellArg plugin.ref}"
-                else "";
-              repo = lib.escapeShellArg plugin.repo;
-            in ''
-              echo "herdr: installing plugin ${plugin.repo}"
-              ${herdrBin} plugin install ${repo} -y ${refFlag}
-            '')
-            cfg.plugins;
-        in ''
-          export PATH="${runtimePath}:$PATH"
-          export XDG_CONFIG_HOME="${config.xdg.configHome}"
-          export XDG_DATA_HOME="${config.xdg.dataHome}"
-
-          # Uninstall any installed plugin whose source repo is not in the declared list.
-          while IFS=$'\t' read -r _id _owner _repo; do
-            [ -z "$_id" ] && continue
-            _source_repo="$_owner/$_repo"
-            if ! printf '%s\n' ${lib.escapeShellArg declaredRepos} | grep -qxF "$_source_repo"; then
-              echo "herdr: uninstalling $_id (not in declared plugins)"
-              ${herdrBin} plugin uninstall "$_id" || true
-            fi
-          done < <(${herdrBin} plugin list --json | \
-            ${lib.getExe pkgs.jq} -r '.result.plugins[] | [.plugin_id, .source.owner, .source.repo] | @tsv')
-
-          # Install declared plugins.
-          ${installCmds}
-        ''
-      );
+      programs.herdr.package = lib.mkForce wrappedHerdr;
     };
   };
 }
