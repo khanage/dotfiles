@@ -42,8 +42,62 @@ _: {
                 path = "/volume1/docker/downloads";
               };
             }
+            {
+              name = "tun-device";
+              hostPath = {
+                path = "/dev/net/tun";
+                type = "CharDevice";
+              };
+            }
           ];
           containers = [
+            {
+              name = "gluetun";
+              image = "qmcgaw/gluetun:latest";
+              securityContext.capabilities.add = ["NET_ADMIN"];
+              volumeMounts = [
+                {
+                  name = "tun-device";
+                  mountPath = "/dev/net/tun";
+                }
+              ];
+              env = [
+                {
+                  name = "VPN_SERVICE_PROVIDER";
+                  value = "expressvpn";
+                }
+                {
+                  name = "VPN_TYPE";
+                  value = "openvpn";
+                }
+                {
+                  name = "OPENVPN_USER";
+                  valueFrom.secretKeyRef = {
+                    name = "expressvpn-credentials";
+                    key = "username";
+                  };
+                }
+                {
+                  name = "OPENVPN_PASSWORD";
+                  valueFrom.secretKeyRef = {
+                    name = "expressvpn-credentials";
+                    key = "password";
+                  };
+                }
+                {
+                  name = "SERVER_COUNTRIES";
+                  value = "USA";
+                }
+                {
+                  name = "FIREWALL_INPUT_PORTS";
+                  value = "8080";
+                }
+                {
+                  name = "FIREWALL_OUTBOUND_SUBNETS";
+                  value = "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16";
+                }
+              ];
+            }
             {
               name = "sabnzb";
               image = "lscr.io/linuxserver/sabnzbd:latest";

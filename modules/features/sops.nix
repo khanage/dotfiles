@@ -95,6 +95,16 @@
             format = "yaml";
             key = "plex_claim";
           };
+          "expressvpn_username" = {
+            sopsFile = ../../secrets/home/expressvpn.yaml;
+            format = "yaml";
+            key = "openvpn_username";
+          };
+          "expressvpn_password" = {
+            sopsFile = ../../secrets/home/expressvpn.yaml;
+            format = "yaml";
+            key = "openvpn_password";
+          };
         };
 
         templates = {
@@ -130,6 +140,20 @@
             path = "/var/lib/rancher/k3s/server/manifests/01-plex-claim-secret.yaml";
             mode = "0600";
           };
+          "expressvpn-credentials-manifest" = {
+            content = ''
+              apiVersion: v1
+              kind: Secret
+              metadata:
+                name: expressvpn-credentials
+                namespace: default
+              stringData:
+                username: ${config.sops.placeholder.expressvpn_username}
+                password: ${config.sops.placeholder.expressvpn_password}
+            '';
+            path = "/var/lib/rancher/k3s/server/manifests/01-expressvpn-credentials.yaml";
+            mode = "0600";
+          };
         };
       };
     };
@@ -156,6 +180,16 @@
             sopsFile = ../../secrets/home/plex.yaml;
             format = "yaml";
             key = "plex_claim";
+          };
+          "expressvpn_username" = {
+            sopsFile = ../../secrets/home/expressvpn.yaml;
+            format = "yaml";
+            key = "openvpn_username";
+          };
+          "expressvpn_password" = {
+            sopsFile = ../../secrets/home/expressvpn.yaml;
+            format = "yaml";
+            key = "openvpn_password";
           };
         };
         templates = {
@@ -190,6 +224,20 @@
                 plex_claim: ${config.sops.placeholder.plex_claim}
             '';
             path = "/var/lib/rancher/k3s/server/manifests/01-plex-claim-secret.yaml";
+            mode = "0600";
+          };
+          "expressvpn-credentials-manifest" = {
+            content = ''
+              apiVersion: v1
+              kind: Secret
+              metadata:
+                name: expressvpn-credentials
+                namespace: default
+              stringData:
+                username: ${config.sops.placeholder.expressvpn_username}
+                password: ${config.sops.placeholder.expressvpn_password}
+            '';
+            path = "/var/lib/rancher/k3s/server/manifests/01-expressvpn-credentials.yaml";
             mode = "0600";
           };
         };
@@ -219,6 +267,16 @@
             format = "yaml";
             key = "plex_claim";
           };
+          "expressvpn_username" = {
+            sopsFile = ../../secrets/home/expressvpn.yaml;
+            format = "yaml";
+            key = "openvpn_username";
+          };
+          "expressvpn_password" = {
+            sopsFile = ../../secrets/home/expressvpn.yaml;
+            format = "yaml";
+            key = "openvpn_password";
+          };
         };
         templates = {
           "wifi-env" = {
@@ -252,6 +310,20 @@
                 plex_claim: ${config.sops.placeholder.plex_claim}
             '';
             path = "/var/lib/rancher/k3s/server/manifests/01-plex-claim-secret.yaml";
+            mode = "0600";
+          };
+          "expressvpn-credentials-manifest" = {
+            content = ''
+              apiVersion: v1
+              kind: Secret
+              metadata:
+                name: expressvpn-credentials
+                namespace: default
+              stringData:
+                username: ${config.sops.placeholder.expressvpn_username}
+                password: ${config.sops.placeholder.expressvpn_password}
+            '';
+            path = "/var/lib/rancher/k3s/server/manifests/01-expressvpn-credentials.yaml";
             mode = "0600";
           };
         };
