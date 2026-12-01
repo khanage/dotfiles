@@ -43,6 +43,16 @@
             nativeBuildInputs = (old.nativeBuildInputs or []) ++ [prev.pkg-config];
             buildInputs = (old.buildInputs or []) ++ [prev.zstd];
           });
+
+          haskellPackages = prev.haskellPackages.override {
+            overrides = hself: hsuper: {
+              haskell-debug-adapter = hsuper.haskell-debug-adapter.override {
+                # haskell-debug-adapter 0.0.42 still calls the FilePath API,
+                # removed from hie-bios 0.20. Pin its dependency to 0.19.
+                hie-bios = prev.haskell.lib.dontCheck (hself.callHackage "hie-bios" "0.19.0" {});
+              };
+            };
+          };
         })
       ];
     };
