@@ -68,6 +68,7 @@
                 ])
               blender
               pulseaudio
+              zoom-us
             ]
             ++ (with haskellPackages; [
               ghc
