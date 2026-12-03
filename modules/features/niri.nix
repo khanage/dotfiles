@@ -106,8 +106,9 @@
           {
             matches = [
               {
-                app-id = "robloxstudiobeta.exe";
+                app-id = "^robloxstudiobeta.exe$";
                 title = "^RobloxStudio$";
+                is-floating = true;
               }
             ];
             open-focused = false;
@@ -116,7 +117,7 @@
           {
             matches = [
               {
-                app-id = "^steam_app_default$";
+                app-id = "^battle.net.exe$";
                 title = "^Battle.net$";
               }
             ];
