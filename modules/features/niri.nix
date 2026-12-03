@@ -106,7 +106,6 @@
           {
             matches = [
               {
-                app-id = "robloxstudiobeta.exe";
                 title = "^RobloxStudio$";
                 is-floating = true;
               }
