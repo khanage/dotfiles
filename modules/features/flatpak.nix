@@ -10,6 +10,7 @@
         "org.freecad.FreeCAD"
         "org.signal.Signal"
         "org.vinegarhq.Sober"
+        "org.vinegarhq.Vinegar"
       ];
     };
   };
