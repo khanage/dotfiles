@@ -2,6 +2,7 @@ _: {
   flake.homeModules.gaming = {
     pkgs,
     myDiscord,
+    protonGe,
     ...
   }: {
     home.sessionVariables = {
@@ -23,11 +24,13 @@ _: {
       games = [
         {
           name = "Battle.net";
+          proton = protonGe;
           launchArgs = "-d3d11";
         }
         {
           name = "WoW Forever";
           path = "${wow}/_forever_/Wow.exe";
+          proton = protonGe;
           launchArgs = "-d3d11";
         }
       ];

@@ -7,7 +7,10 @@
     home-manager = {
       useGlobalPkgs = true;
       useUserPackages = true;
-      extraSpecialArgs.myDiscord = self.packages.${pkgs.stdenv.hostPlatform.system}.myDiscord;
+      extraSpecialArgs = {
+        myDiscord = self.packages.${pkgs.stdenv.hostPlatform.system}.myDiscord;
+        protonGe = inputs.proton-ge.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      };
       users.khan = {
         imports = [
           inputs.nvf.homeModules.default

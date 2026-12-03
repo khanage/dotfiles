@@ -50,6 +50,11 @@
 
     battlenet-umu.url = "github:jacobjdowning/battlenet-umu";
     battlenet-umu.inputs.nixpkgs.follows = "nixpkgs";
+
+    proton-ge = {
+      url = "github:Daaboulex/proton-ge-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake {inherit inputs;} (inputs.import-tree.matchNot "/features/k3s/manifests/.*" ./modules);
