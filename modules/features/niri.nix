@@ -111,6 +111,7 @@
               }
             ];
             opacity = 0.0;
+            open-focused = false;
           }
           {
             matches = [
