@@ -107,10 +107,10 @@
             matches = [
               {
                 app-id = "^robloxstudiobeta.exe$";
+                title = "^RobloxStudio$";
               }
             ];
-            open-focused = false;
-            open-floating = false;
+            opacity = 0.0;
           }
           {
             matches = [
