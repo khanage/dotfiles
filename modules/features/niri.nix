@@ -107,8 +107,6 @@
             matches = [
               {
                 app-id = "^robloxstudiobeta.exe$";
-                title = "^RobloxStudio$";
-                is-floating = true;
               }
             ];
             open-focused = false;
