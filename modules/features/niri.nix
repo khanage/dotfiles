@@ -106,18 +106,12 @@
           {
             matches = [
               {
+                app-id = "robloxstudiobeta.exe";
                 title = "^RobloxStudio$";
-                is-floating = true;
               }
             ];
             open-focused = false;
-            default-floating-position = _: {
-              props = {
-                x = 24;
-                y = 24;
-                relative-to = "bottom-right";
-              };
-            };
+            open-floating = false;
           }
           {
             matches = [
