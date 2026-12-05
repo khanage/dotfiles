@@ -6,7 +6,11 @@ _: {
     ...
   }: {
     boot.supportedFilesystems = ["nfs"];
-    environment.systemPackages = [pkgs.nfs-utils];
+    environment.systemPackages = [pkgs.nfs-utils pkgs.openiscsi];
+    services.openiscsi = {
+      enable = true;
+      name = "${config.networking.hostName}-initiatorhost";
+    };
     services.k3s = {
       enable = true;
       role = "server";
@@ -164,6 +168,124 @@ _: {
                   namespace = "monitoring";
                 }
               ];
+            };
+          };
+
+          "05-kyverno".content = {
+            apiVersion = "helm.cattle.io/v1";
+            kind = "HelmChart";
+            metadata = {
+              name = "kyverno";
+              namespace = "kube-system";
+            };
+            spec = {
+              chart = "kyverno";
+              repo = "https://kyverno.github.io/kyverno";
+              version = "3.10.0";
+              targetNamespace = "kyverno";
+              createNamespace = true;
+              bootstrap = true;
+              valuesContent = ''
+                admissionController:
+                  replicas: 2
+                backgroundController:
+                  enabled: false
+                cleanupController:
+                  enabled: false
+                reportsController:
+                  enabled: false
+              '';
+            };
+          };
+
+          "06-longhorn-nixos-path".content = {
+            apiVersion = "policies.kyverno.io/v1";
+            kind = "MutatingPolicy";
+            metadata = {
+              name = "longhorn-nixos-path";
+            };
+            spec = {
+              evaluation.admission.enabled = true;
+              matchConstraints = {
+                namespaceSelector.matchLabels."kubernetes.io/metadata.name" = "longhorn-system";
+                resourceRules = [
+                  {
+                    apiGroups = [""];
+                    apiVersions = ["v1"];
+                    operations = ["CREATE"];
+                    resources = ["pods"];
+                  }
+                ];
+              };
+              mutations = [
+                {
+                  patchType = "ApplyConfiguration";
+                  applyConfiguration.expression = ''
+                    Object{
+                      spec: Object.spec{
+                        containers: object.spec.containers.map(container,
+                          Object.spec.containers{
+                            name: container.name,
+                            env: [Object.spec.containers.env{
+                              name: "PATH",
+                              value: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/run/wrappers/bin:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin"
+                            }]
+                          }
+                        ),
+                        initContainers: has(object.spec.initContainers) ?
+                          object.spec.initContainers.map(container,
+                            Object.spec.initContainers{
+                              name: container.name,
+                              env: [Object.spec.initContainers.env{
+                                name: "PATH",
+                                value: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/run/wrappers/bin:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin"
+                              }]
+                            }
+                          ) : []
+                      }
+                    }
+                  '';
+                }
+              ];
+            };
+          };
+
+          "07-longhorn".content = {
+            apiVersion = "helm.cattle.io/v1";
+            kind = "HelmChart";
+            metadata = {
+              name = "longhorn";
+              namespace = "kube-system";
+            };
+            spec = {
+              chart = "longhorn";
+              repo = "https://charts.longhorn.io";
+              version = "1.13.0";
+              targetNamespace = "longhorn-system";
+              createNamespace = true;
+              valuesContent = ''
+                persistence:
+                  createStorageClass: false
+                longhornUI:
+                  replicas: 1
+              '';
+            };
+          };
+
+          "08-longhorn-fast-storageclass".content = {
+            apiVersion = "storage.k8s.io/v1";
+            kind = "StorageClass";
+            metadata = {
+              name = "longhorn-fast";
+            };
+            provisioner = "driver.longhorn.io";
+            allowVolumeExpansion = true;
+            reclaimPolicy = "Retain";
+            volumeBindingMode = "WaitForFirstConsumer";
+            parameters = {
+              numberOfReplicas = "2";
+              dataLocality = "best-effort";
+              fsType = "ext4";
             };
           };
 

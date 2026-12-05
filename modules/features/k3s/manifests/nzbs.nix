@@ -1,4 +1,18 @@
 _: {
+  "0-sabnzb-config-local-pvc".content = {
+    apiVersion = "v1";
+    kind = "PersistentVolumeClaim";
+    metadata = {
+      name = "sabnzb-config-local";
+      namespace = "default";
+    };
+    spec = {
+      accessModes = ["ReadWriteOnce"];
+      storageClassName = "longhorn-fast";
+      resources.requests.storage = "5Gi";
+    };
+  };
+
   "1-sabnzb-deployment".content = {
     apiVersion = "apps/v1";
     kind = "Deployment";
@@ -23,9 +37,8 @@ _: {
           volumes = [
             {
               name = "sabnzb-config";
-              nfs = {
-                server = "192.168.1.171";
-                path = "/volume1/docker/sabnzb/config";
+              persistentVolumeClaim = {
+                claimName = "sabnzb-config-local";
               };
             }
             {

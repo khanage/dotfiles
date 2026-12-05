@@ -10,6 +10,9 @@ _: {
         localNetworkGameTransfers.openFirewall = true;
         protontricks.enable = true;
         extraPackages = with pkgs; [gamemode freetype];
+        extraCompatPackages = with pkgs; [
+          proton-ge-bin
+        ];
         package = pkgs.steam.override {
           extraEnv = {
             STEAM_COMPAT_MOUNTS = "/games";

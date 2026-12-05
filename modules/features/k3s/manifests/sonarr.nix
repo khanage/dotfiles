@@ -1,4 +1,19 @@
 _: {
+  # Provisioned ahead of migration; the Deployment remains on the existing NFS config until data is copied.
+  "0-sonarr-config-pvc".content = {
+    apiVersion = "v1";
+    kind = "PersistentVolumeClaim";
+    metadata = {
+      name = "sonarr-config-local";
+      namespace = "default";
+    };
+    spec = {
+      accessModes = ["ReadWriteOnce"];
+      storageClassName = "longhorn-fast";
+      resources.requests.storage = "5Gi";
+    };
+  };
+
   "1-sonarr-deployment".content = {
     apiVersion = "apps/v1";
     kind = "Deployment";
@@ -23,9 +38,8 @@ _: {
           volumes = [
             {
               name = "sonarr-config";
-              nfs = {
-                server = "192.168.1.171";
-                path = "/volume1/docker/sonarr";
+              persistentVolumeClaim = {
+                claimName = "sonarr-config-local";
               };
             }
             {

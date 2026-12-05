@@ -13,6 +13,20 @@ _: {
     };
   };
 
+  "0-prowlarr-config-local-pvc".content = {
+    apiVersion = "v1";
+    kind = "PersistentVolumeClaim";
+    metadata = {
+      name = "prowlarr-config-local";
+      namespace = "default";
+    };
+    spec = {
+      accessModes = ["ReadWriteOnce"];
+      storageClassName = "longhorn-fast";
+      resources.requests.storage = "5Gi";
+    };
+  };
+
   "1-prowlarr-deployment".content = {
     apiVersion = "apps/v1";
     kind = "Deployment";
@@ -38,7 +52,7 @@ _: {
             {
               name = "prowlarr-config";
               persistentVolumeClaim = {
-                claimName = "prowlarr-config";
+                claimName = "prowlarr-config-local";
               };
             }
           ];

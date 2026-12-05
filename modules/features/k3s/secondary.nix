@@ -6,7 +6,11 @@ _: {
     ...
   }: {
     boot.supportedFilesystems = ["nfs"];
-    environment.systemPackages = [pkgs.nfs-utils];
+    environment.systemPackages = [pkgs.nfs-utils pkgs.openiscsi];
+    services.openiscsi = {
+      enable = true;
+      name = "${config.networking.hostName}-initiatorhost";
+    };
     services.k3s = {
       enable = true;
       role = "server";
