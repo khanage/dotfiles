@@ -55,6 +55,7 @@ _: {
     wrappedHerdr = pkgs.symlinkJoin {
       name = "herdr-with-declared-plugins";
       paths = [pkgs.herdr];
+      meta.mainProgram = "herdr";
       postBuild = ''
         mv "$out/bin/herdr" "$out/bin/.herdr-real"
         cat > "$out/bin/herdr" <<'HERDR_WRAPPER'
