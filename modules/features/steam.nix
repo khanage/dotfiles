@@ -1,5 +1,9 @@
 _: {
-  flake.nixosModules.steam = {inputs, pkgs, ...}: let
+  flake.nixosModules.steam = {
+    inputs,
+    pkgs,
+    ...
+  }: let
     protonGe = inputs.proton-ge.packages.${pkgs.stdenv.hostPlatform.system}.default;
   in {
     programs = {
@@ -13,7 +17,6 @@ _: {
         protontricks.enable = true;
         extraPackages = with pkgs; [gamemode freetype];
         extraCompatPackages = with pkgs; [
-          proton-ge-bin
           protonGe
         ];
         package = pkgs.steam.override {
