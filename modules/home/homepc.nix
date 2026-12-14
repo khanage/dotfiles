@@ -21,6 +21,7 @@
           self.homeModules.nvim
           self.homeModules.gaming
           self.homeModules.opencode
+          self.homeModules.claude
           self.homeModules.three_d_printing
           self.homeModules.ai
           self.homeModules.ssh

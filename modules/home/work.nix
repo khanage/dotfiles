@@ -21,6 +21,7 @@
           self.homeModules.herdr
           self.homeModules.nvim
           self.homeModules.opencode
+          self.homeModules.claude
           self.homeModules.ssh
           self.homeModules.ai
         ];
