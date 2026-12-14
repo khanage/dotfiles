@@ -1,5 +1,6 @@
 _: {
   flake.homeModules.claude = {
+    config,
     pkgs,
     ...
   }: let
@@ -53,6 +54,11 @@ _: {
         4. Confirm all files are in place and show the resulting directory structure
       '';
     };
+
+    # Writable symlink into the repo: changes made via /config land in git.
+    # Theme "dark-ansi" uses the terminal palette, which kitty sets to Nord.
+    home.file.".claude/settings.json".source =
+      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dotfiles/modules/home/claude/settings.json";
 
     home.file.".claude/ai-dlc/core-workflow.md".source = "${ai-dlc-rules}/aidlc-rules/aws-aidlc-rules/core-workflow.md";
     home.file.".claude/ai-dlc/rule-details".source = "${ai-dlc-rules}/aidlc-rules/aws-aidlc-rule-details";
