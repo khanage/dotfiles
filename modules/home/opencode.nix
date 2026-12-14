@@ -100,6 +100,24 @@ _: {
                 )}"
                 "--user-data-dir"
                 "${config.xdg.stateHome}/playwright/user-data"
+              ];
+              env = {
+                PLAYWRIGHT_BROWSERS_PATH = "${config.xdg.stateHome}/playwright/browsers";
+                PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1";
+              };
+            };
+            playwright-headless = {
+              enabled = true;
+              command = "${playwright-mcp-writable}/bin/playwright-mcp";
+              args = [
+                "--executable-path"
+                "${lib.getExe (
+                  if pkgs.stdenv.hostPlatform.isDarwin
+                  then pkgs.google-chrome
+                  else pkgs.chromium
+                )}"
+                "--user-data-dir"
+                "${config.xdg.stateHome}/playwright/headless-user-data"
                 "--headless"
               ];
               env = {
