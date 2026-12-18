@@ -9,12 +9,17 @@ _: {
       sha256 = "sha256-sufJZHpP76RWJSrsl+eHoNQuWGeyd8JOG0RYgsE3fa8=";
       stripRoot = false;
     };
-
   in {
     programs.claude-code = {
       enable = true;
       enableMcpIntegration = true;
       context = ''
+        ## General behaviour
+
+        Always use chrome instead of your builtin browser.
+
+        Always use bash for scripting.
+
         ## Environments and dependencies
 
         This system uses nix with direnv for all dependencies. The configuration is stored at ~/dotfiles regardless of the host.
