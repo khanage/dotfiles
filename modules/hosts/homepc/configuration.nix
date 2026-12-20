@@ -127,6 +127,14 @@
     services = {
       resolved.enable = true;
 
+      greetd = {
+        enable = true;
+        settings.default_session = {
+          command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd ${self.packages.${pkgs.stdenv.hostPlatform.system}.myNiri}/bin/niri-session";
+          user = "khan";
+        };
+      };
+
       xserver = {
         enable = true;
         autorun = false;
