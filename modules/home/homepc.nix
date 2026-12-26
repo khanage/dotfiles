@@ -25,7 +25,6 @@
           self.homeModules.three_d_printing
           self.homeModules.ai
           self.homeModules.ssh
-          self.homeModules.anki
           self.homeModules.email
         ];
         home = {
@@ -82,7 +81,6 @@
               hoogle
               fast-tags
               ghci-dap
-              haskell-debug-adapter
             ])
             ++ (with beamPackages; [
               elixir
