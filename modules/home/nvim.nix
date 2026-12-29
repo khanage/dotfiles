@@ -172,8 +172,9 @@
 
             theme = {
               enable = true;
-              name = "nord";
+              default = "nord";
               style = "night";
+              themes = {nord.enable = true;};
             };
 
             terminal.toggleterm = {

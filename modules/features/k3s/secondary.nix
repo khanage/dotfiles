@@ -16,8 +16,8 @@ _: {
       role = "server";
       tokenFile = config.sops.secrets.k8s_token.path;
       serverAddr = "https://${k8sconfig.server_addr}:6443";
-      extraFlags = ["--debug"];
-      package = pkgs.k3s_1_34;
+      extraFlags = ["--debug" "--etcd-snapshot-compress"];
+      package = pkgs.k3s_1_35;
     };
   };
 }

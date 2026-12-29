@@ -127,6 +127,14 @@ _: {
                   name = "TZ";
                   value = "Australia/Melbourne";
                 }
+                {
+                  name = "SABNZBD__SERVER__VERIFY_XFF_HEADER";
+                  value = "1";
+                }
+                {
+                  name = "SABNZBD__SERVER__XFF_TRUSTED_HOSTS";
+                  value = "10.0.0.0/8";
+                }
               ];
               ports = [
                 {containerPort = 8080;}

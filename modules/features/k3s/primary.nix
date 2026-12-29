@@ -16,8 +16,8 @@ _: {
       role = "server";
       tokenFile = config.sops.secrets.k8s_token.path;
       clusterInit = true;
-      extraFlags = ["--debug" "--write-kubeconfig-mode=644"];
-      package = pkgs.k3s_1_34;
+      extraFlags = ["--debug" "--write-kubeconfig-mode=644" "--etcd-snapshot-compress"];
+      package = pkgs.k3s_1_35;
       manifests =
         {
           traefik-config.content = {
