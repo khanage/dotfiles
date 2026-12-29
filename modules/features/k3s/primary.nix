@@ -423,7 +423,10 @@ _: {
         ) (import ./manifests/torrents.nix {inherit config;})
         // lib.mapAttrs' (
           name: value: lib.nameValuePair "1008-${name}" value
-        ) (import ./manifests/plex.nix {inherit config;});
+        ) (import ./manifests/plex.nix {inherit config;})
+        // lib.mapAttrs' (
+          name: value: lib.nameValuePair "1009-${name}" value
+        ) (import ./manifests/calibre-web-automated.nix {inherit config;});
     };
   };
 }

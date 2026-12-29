@@ -47,6 +47,27 @@ _: {
         };
         initContent = ''
           eval "$(${lib.getExe pkgs.fnm} env --use-on-cd)"
+
+          nuc() {
+            if (( $# != 1 )); then
+              print -u2 "Usage: nuc {thebrain|pinky|marvin}"
+              return 2
+            fi
+
+            case "$1" in
+              thebrain|pinky|marvin) ;;
+              *)
+                print -u2 "Unknown host: $1 (choose thebrain, pinky, or marvin)"
+                return 2
+                ;;
+            esac
+
+            nixos-rebuild switch \
+              --flake "~/dotfiles#$1" \
+              --target-host "$1" \
+              --elevate=sudo \
+              --ask-elevate-password
+          }
         '';
       };
 
