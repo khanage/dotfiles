@@ -63,7 +63,7 @@ _: {
             esac
 
             nixos-rebuild switch \
-              --flake "~/dotfiles#$1" \
+              --flake ~/dotfiles#$1 \
               --target-host "$1" \
               --elevate=sudo \
               --ask-elevate-password
